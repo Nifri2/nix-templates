@@ -29,6 +29,11 @@
           description = "Rust CLI (low level or performance critical): clap, assert_cmd e2e, nix package";
           welcomeText = welcome "";
         };
+        dotnet = {
+          path = ./templates/dotnet;
+          description = "C# CLI on .NET 10 LTS (mods, .NET libraries): System.CommandLine, xUnit e2e, nix package";
+          welcomeText = welcome "";
+        };
         python = {
           path = ./templates/python;
           description = "Python prototype: uv, ruff, pyright, pytest e2e, dev shell only";

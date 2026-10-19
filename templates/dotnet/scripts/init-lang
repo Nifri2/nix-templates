@@ -1,0 +1,35 @@
+# C# specific init steps. Sourced by scripts/init.
+# `projectname` is the binary name and is replaced by scripts/init. `Projectname` is the
+# C# identifier (namespaces, project, folder and solution names): NAME=demo-tool becomes DemoTool.
+
+REQUIRED_TOOLS=(dotnet find)
+
+pascal=""
+
+validate() {
+  pascal=$(tr '-' '\n' <<<"$name" | sed 's/./\U&/' | tr -d '\n')
+  case "$pascal" in
+    System | Microsoft | Xunit) die "'$name' clashes with the $pascal namespace, choose another name" ;;
+  esac
+}
+
+pre_rename() {
+  # Paths first, deepest first so that parents still match after their children moved.
+  local p
+  while IFS= read -r -d '' p; do
+    mv "$p" "$(dirname "$p")/$(basename "$p" | sed "s/Projectname/$pascal/g")"
+  done < <(find . -depth -name '*Projectname*' -not -path './.git/*' -print0)
+  # Then the contents: namespaces, project references, the solution file, docs.
+  {
+    grep -rIlZ Projectname . \
+      --exclude-dir=.git --exclude-dir=bin --exclude-dir=obj \
+      --exclude=init --exclude=init-lang --exclude=Taskfile.init.yml || [ $? -eq 1 ]
+  } | xargs -0 -r sed -i "s/Projectname/$pascal/g"
+}
+
+post_rename() {
+  # deps.json lists only NuGet packages, the rename does not change it.
+  dotnet restore
+  # The new name changes line lengths, so format once.
+  task fmt
+}

@@ -4,7 +4,7 @@ version: '3'
 silent: true
 
 vars:
-  TEMPLATES: go rust python typescript flutter
+  TEMPLATES: go rust dotnet python typescript flutter
 
 tasks:
   sync:

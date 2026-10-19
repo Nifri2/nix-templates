@@ -23,13 +23,15 @@ and make the first commit.
 |---|---|---|---|---|
 | `go` (default) | CLI, services, tools | Go, cobra, golangci-lint v2 | testscript | yes |
 | `rust` | low level, performance critical | Rust, clap, clippy, cargo-nextest | assert_cmd | yes |
+| `dotnet` | Unity and BepInEx mods, tools that need .NET libraries | C# on .NET 10 LTS, System.CommandLine, dotnet format, analyzers | xUnit v3, CLI as subprocess | yes |
 | `python` | mock, prototype | uv, ruff, pyright, pytest | pytest on the installed CLI | no, dev shell only |
 | `typescript` | mock, prototype | bun, biome, tsc | bun test on the real CLI | no, dev shell only |
 | `flutter` | Android app | Flutter, Android SDK from nixpkgs | integration_test | no, dev shell only |
 | `micropython` | MicroPython boards | older template, not part of the standard | none | no |
 
 `init` options: `MODULE=<go module path>` for Go, `ORG=<reverse domain>` for Flutter.
-Flutter names must use `_` instead of `-`.
+Flutter names must use `_` instead of `-`. For dotnet, `NAME` is the binary name and the C#
+identifier (namespace, project, solution) is derived from it: `demo-tool` becomes `DemoTool`.
 
 ## What every template contains
 
@@ -103,6 +105,17 @@ Tested from a fresh `nix flake init` for go, rust, python and typescript: `task 
 (a bad message is rejected, a failing check blocks the commit, also inside an agent worktree)
 and `task changelog`. `task ci` ran completely for python and typescript. For each of the
 four, a deliberately broken `--json` output made the e2e tests fail.
+
+dotnet was tested on NixOS with the binary cache reachable, against nixos-unstable at commit
+`fe13242281a6` (2026-10-15), from a fresh `nix flake init`: `task init NAME=demo-tool`,
+`task check`, `task e2e`, `task ci` (its `nix build` runs all five e2e tests in the sandbox),
+`task deps` (regenerated `deps.json` through the package's `fetch-deps` script), `task changelog`,
+`task dev`, and the binary from `result/bin`. Both hooks: a bad message is rejected, a
+formatting violation and a compiler warning each block the commit. A deliberately broken
+`--json` output (wrong property names) made exactly the JSON e2e test fail. Versions:
+.NET SDK 10.0.401, System.CommandLine 2.0.13, xunit.v3 4.0.2, task 3.53.1, lefthook 2.1.15,
+git-cliff 2.14.2. Not tested for dotnet: a second `task init` after a failed first run,
+aarch64-linux, and `.github/workflows/ci.yml`.
 
 Not tested, because the environment the templates were built in had no access to the nix
 binary cache:

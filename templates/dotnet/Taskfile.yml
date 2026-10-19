@@ -1,0 +1,78 @@
+# The only command interface of this repo. List tasks with `task --list`.
+# Tasks print nothing on success and the full output on failure.
+# To see everything: task --output interleaved <name>
+version: '3'
+
+silent: true
+output:
+  group:
+    error_only: true
+
+includes:
+  init:
+    taskfile: Taskfile.init.yml
+    optional: true
+    flatten: true
+
+tasks:
+  setup:
+    desc: Install git hooks and download dependencies
+    cmds:
+      - lefthook install
+      - dotnet restore
+
+  dev:
+    desc: Run the program, e.g. `task dev -- version --json`
+    interactive: true
+    cmds:
+      - dotnet run --project src/Projectname -- {{.CLI_ARGS}}
+
+  fmt:
+    desc: Format the code
+    cmds:
+      - dotnet format
+
+  lint:
+    desc: Check formatting, code style and analyzers (compiles with warnings as errors)
+    cmds:
+      - dotnet format --verify-no-changes
+
+  test:
+    desc: Unit tests and e2e smoke tests (fast, runs on every commit)
+    cmds:
+      - dotnet test --filter-not-trait "Category=full"
+
+  e2e:
+    desc: Full e2e suite, including the tests marked [Trait("Category", "full")]
+    cmds:
+      - dotnet test
+
+  check:
+    desc: lint + test. Must pass before every commit
+    cmds:
+      - task: lint
+      - task: test
+
+  build:
+    desc: Build the program with nix (result/bin)
+    cmds:
+      - nix build
+
+  ci:
+    desc: Everything CI runs (check + e2e + build)
+    cmds:
+      - task: check
+      - task: e2e
+      - task: build
+
+  changelog:
+    desc: Regenerate CHANGELOG.md from the commit history
+    cmds:
+      - git-cliff --output CHANGELOG.md
+
+  deps:
+    desc: Regenerate deps.json, the NuGet lock for nix. Run after every PackageReference change (git add new project files first)
+    cmds:
+      - |
+        script=$(nix build --no-link --print-out-paths .#default.fetch-deps)
+        "$script" deps.json
