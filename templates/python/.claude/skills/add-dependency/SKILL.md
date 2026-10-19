@@ -15,7 +15,7 @@ A dependency is permanent cost. The default answer is no.
 4. Add it with the tool docs/project.md names under Language rules. Never edit the manifest
    by hand, never vendor the source. Development-only tools belong in the dev shell in
    flake.nix, not in the manifest.
-5. Run the follow-up task docs/project.md names after a manifest change (Go: `task hash`).
+5. Run the follow-up task docs/project.md names after a manifest change (Go: `task hash`, .NET: `task deps`).
    No follow-up task named: none is needed.
 6. `task check`. If the dependency affects runtime behavior, `task e2e` as well.
 7. Non-obvious choice: write docs/decisions/NNN-title.md with decision, reason and rejected

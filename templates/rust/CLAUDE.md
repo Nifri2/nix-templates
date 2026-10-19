@@ -67,6 +67,7 @@ Defaults for new projects. Do not choose ad hoc.
 | low level or performance critical | Rust | clap, clippy, rustfmt, cargo-nextest | assert_cmd |
 | mock, prototype, throwaway | Python or TypeScript | uv + ruff + pyright, or bun + biome + tsc | pytest or bun test, CLI as subprocess |
 | Android app | Dart + Flutter | flutter analyze, dart format | integration_test, Patrol for native dialogs |
+| Unity or BepInEx mod, tool that needs .NET libraries | C# | System.CommandLine, dotnet format + built-in analyzers | xUnit, CLI as subprocess |
 
 - Existing repo: its stack wins over these defaults.
 - Deviation from the table: propose it with a reason, wait for user approval, record in docs/decisions/.
@@ -91,11 +92,11 @@ All development happens on NixOS. Every repo has a flake with a dev shell.
 - .envrc contains `use flake` (nix-direnv). Sessions start inside the dev shell.
   If `task` is not on PATH, prefix every command with `nix develop -c`, also `git commit` (the hooks need the tools).
 - Tool missing: add it to the dev shell. Never install imperatively or globally: no nix-env,
-  nix profile install, go install, cargo install, pip install, npm -g, curl | sh.
+  nix profile install, go install, cargo install, pip install, npm -g, dotnet tool install -g, curl | sh.
 - Flakes only see git-tracked files. `git add` new files before running nix commands.
 - NixOS constraints: no FHS paths (/bin/bash, /usr/bin/python, /lib). Only /bin/sh and /usr/bin/env exist.
   Shebang is `#!/usr/bin/env bash`. Downloaded prebuilt binaries do not run. Take everything from nixpkgs.
-- Go and Rust flakes expose packages.default, so `nix build` produces the program.
+- Go, Rust and .NET flakes expose packages.default, so `nix build` produces the program.
   Prototype stacks and Flutter need only the dev shell.
 
 ## Safety

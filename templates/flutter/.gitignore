@@ -20,6 +20,8 @@ secrets/
 /bin/
 /dist/
 /build/
+bin/
+obj/
 /target/
 node_modules/
 .venv/
