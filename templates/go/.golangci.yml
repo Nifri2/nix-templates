@@ -16,6 +16,10 @@ formatters:
     - gofumpt
     - goimports
   settings:
+    # Without the module path gofumpt treats a dotless module (the default MODULE=<name>)
+    # as standard library and fights goimports over the import grouping.
+    gofumpt:
+      module-path: projectname
     goimports:
       local-prefixes:
         - projectname

@@ -18,7 +18,7 @@ pre_rename() {
   {
     grep -rlZ --include='*.go' "\"$placeholder/" . || [ $? -eq 1 ]
   } | xargs -0 -r sed -i "s|\"$placeholder/|\"$module/|g"
-  sed -i "s|- $placeholder\$|- $module|" .golangci.yml
+  sed -i -e "s|- $placeholder\$|- $module|" -e "s|module-path: $placeholder\$|module-path: $module|" .golangci.yml
 }
 
 post_rename() {
