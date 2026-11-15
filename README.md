@@ -22,6 +22,7 @@ and make the first commit.
 | Template | Use for | Stack | E2E | Nix package |
 |---|---|---|---|---|
 | `go` (default) | CLI, services, tools | Go, cobra, golangci-lint v2 | testscript | yes |
+| `tinygo` | microcontroller firmware (default board `pico`) | Go on TinyGo, golangci-lint v2, QEMU | TinyGo tests on an emulated Cortex-M | yes, the `.uf2` |
 | `rust` | low level, performance critical | Rust, clap, clippy, cargo-nextest | assert_cmd | yes |
 | `dotnet` | Unity and BepInEx mods, tools that need .NET libraries | C# on .NET 10 LTS, System.CommandLine, dotnet format, analyzers | xUnit v3, CLI as subprocess | yes |
 | `python` | mock, prototype | uv, ruff, pyright, pytest | pytest on the installed CLI | no, dev shell only |
@@ -29,9 +30,29 @@ and make the first commit.
 | `flutter` | Android app | Flutter, Android SDK from nixpkgs | integration_test | no, dev shell only |
 | `micropython` | MicroPython boards | older template, not part of the standard | none | no |
 
-`init` options: `MODULE=<go module path>` for Go, `ORG=<reverse domain>` for Flutter.
+`init` options: `MODULE=<go module path>` for Go and TinyGo, `ORG=<reverse domain>` for Flutter.
 Flutter names must use `_` instead of `-`. For dotnet, `NAME` is the binary name and the C#
 identifier (namespace, project, solution) is derived from it: `demo-tool` becomes `DemoTool`.
+
+## VS Code
+
+`go` and `tinygo` ship a `.vscode/` folder. On the first open, VS Code recommends two
+extensions: Go (`golang.go`) and direnv (`mkhl.direnv`). Install both and allow the direnv
+prompt once. The direnv extension loads the nix dev shell into VS Code, so the Go extension
+uses the `go`, `gopls` and `golangci-lint` from the flake and never downloads its own.
+Inlay hints (parameter names, inferred types) are on.
+
+TinyGo needs one more step, because gopls has to see the board's view of Go: TinyGo's own
+GOROOT (with the `machine` package), the target's GOOS/GOARCH and its build tags. The
+dev shell's `shellHook` runs `tinygo info -json $TINYGO_TARGET` and exports the results as
+`TINYGO_GOROOT`, `TINYGO_GOOS`, `TINYGO_GOARCH` and `TINYGO_TAGS`. `.vscode/settings.json`
+maps them into `go.toolsEnvVars` with `${env:...}`, so the committed file holds no machine
+specific path. Plain `go` in the shell is untouched and still tests on the host. Change the
+board in one place: `target` in `flake.nix`. Then reload the direnv environment in VS Code.
+
+Side effects in `tinygo`: lint on save is off (golangci-lint cannot type-check against
+TinyGo's GOROOT, `task lint` runs it on host Go instead), and test runs started from the
+Go extension use the target environment. Run tests with `task test` and `task e2e`.
 
 ## What every template contains
 
@@ -158,13 +179,34 @@ To start from the commit the flakes were evaluated against:
 nix flake lock --override-input nixpkgs github:NixOS/nixpkgs/151fa4e8ddfdd8dd25d945ad94ed54a13de9f6e4
 ```
 
+tinygo was tested on NixOS with the binary cache reachable, against nixos-unstable at commit
+`d5cc68339997` (2026-11-13), from a fresh `nix flake init`, with and without `MODULE`:
+`task init`, `task check`, `task e2e`, `task ci` (its `nix build` builds `result/<name>.uf2`
+and runs both test tiers, host Go and TinyGo on QEMU, in the sandbox), `task size`, both hooks
+(a bad message is rejected, a commit with the right format goes through), and a dependency
+(`tinygo.org/x/drivers`) added with `go get`, `task hash` and `task ci`: the computed
+`vendorHash` matched. A deliberately wrong expected value in `e2e/` failed both `task test` and
+`task e2e`. gopls in the TinyGo environment, run from the shell: `gopls check` is clean on
+`main.go`, reports `undefined: machine.LEDX` for a typo, and `gopls definition` on
+`machine.LED` resolves to `board_pico.go` (GPIO25). The `TINYGO_*` variables are set through
+`direnv exec` as well. Versions: TinyGo 0.43.0 on Go 1.27.3 (the flake takes Go from
+`pkgs.tinygo.go`, because nixpkgs' default Go 1.26 does not match), gopls 0.24.0,
+golangci-lint 2.15.0. Not tested for tinygo: VS Code itself (completion, hover and inlay hints
+in the editor), `task flash`, `task monitor` and `task dev` on a real board, targets other than
+`pico`, aarch64-linux and `.github/workflows/ci.yml`.
+
+The `.vscode/` folder of `go` was not tested in VS Code either. A fresh `go` project, with and
+without `MODULE`, passes `task check` and `task e2e` at the same nixpkgs commit. Without
+`MODULE` it failed `task check` before: gofumpt took the dotless module for standard library.
+`.golangci.yml` now sets gofumpt's `module-path`.
+
 First real check on NixOS, per template: `nix flake init`, `nix develop -c task init NAME=<name>`,
 then `task ci`.
 
 ## Notes
 
 - The previous `go` and `python` templates were replaced. The VS Code helper
-  `generate-settings.sh` is gone: with direnv, editors pick up `gopls` from the dev shell.
+  `generate-settings.sh` is gone: the direnv extension gives VS Code the dev shell, see VS Code.
 - `nix flake init` lost the executable bit of scripts in testing, so scripts are always called
   as `bash scripts/<name>`.
 - The permission rules in `.claude/settings.json` guide Claude Code. They are not a security

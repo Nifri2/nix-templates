@@ -24,6 +24,11 @@
           description = "Go CLI or service (default stack): cobra, testscript e2e, nix package";
           welcomeText = welcome " [MODULE=<go module path>]";
         };
+        tinygo = {
+          path = ./templates/tinygo;
+          description = "Microcontroller firmware in Go with TinyGo (default board pico): QEMU e2e, nix package builds the .uf2";
+          welcomeText = welcome " [MODULE=<go module path>]";
+        };
         rust = {
           path = ./templates/rust;
           description = "Rust CLI (low level or performance critical): clap, assert_cmd e2e, nix package";

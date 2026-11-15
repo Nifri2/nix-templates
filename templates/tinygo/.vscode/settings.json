@@ -1,0 +1,30 @@
+{
+  // gopls comes from the nix dev shell. mkhl.direnv loads it into VS Code.
+  // The Go extension must not download its own tools.
+  "go.toolsManagement.autoUpdate": false,
+  "go.toolsManagement.checkForUpdates": "off",
+  // golangci-lint cannot type-check against TinyGo's GOROOT. Lint runs in `task lint`.
+  "go.lintOnSave": "off",
+
+  // TinyGo view for gopls: target GOROOT (with machine), GOOS, GOARCH and build tags.
+  // The flake's shellHook computes the TINYGO_* values from TINYGO_TARGET in flake.nix.
+  // Side effect: Go extension test runs use the target too. Run tests with `task test`.
+  "go.toolsEnvVars": {
+    "GOROOT": "${env:TINYGO_GOROOT}",
+    "GOOS": "${env:TINYGO_GOOS}",
+    "GOARCH": "${env:TINYGO_GOARCH}",
+    "GOFLAGS": "-tags=${env:TINYGO_TAGS}"
+  },
+
+  "gopls": {
+    "ui.diagnostic.staticcheck": false,
+    "ui.inlayhint.hints": {
+      "assignVariableTypes": true,
+      "compositeLiteralFields": true,
+      "constantValues": true,
+      "functionTypeParameters": true,
+      "parameterNames": true,
+      "rangeVariableTypes": true
+    }
+  }
+}
