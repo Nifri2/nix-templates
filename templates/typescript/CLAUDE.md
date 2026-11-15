@@ -64,6 +64,7 @@ Defaults for new projects. Do not choose ad hoc.
 | Case | Language | Toolset | E2E |
 |---|---|---|---|
 | default: CLI, services, tools | Go | cobra, golangci-lint v2 (lint + fmt) | testscript (txtar scripts) |
+| microcontroller firmware | Go on TinyGo | golangci-lint v2, tinygo | TinyGo tests on QEMU (cortex-m-qemu) |
 | low level or performance critical | Rust | clap, clippy, rustfmt, cargo-nextest | assert_cmd |
 | mock, prototype, throwaway | Python or TypeScript | uv + ruff + pyright, or bun + biome + tsc | pytest or bun test, CLI as subprocess |
 | Android app | Dart + Flutter | flutter analyze, dart format | integration_test, Patrol for native dialogs |
@@ -96,7 +97,7 @@ All development happens on NixOS. Every repo has a flake with a dev shell.
 - Flakes only see git-tracked files. `git add` new files before running nix commands.
 - NixOS constraints: no FHS paths (/bin/bash, /usr/bin/python, /lib). Only /bin/sh and /usr/bin/env exist.
   Shebang is `#!/usr/bin/env bash`. Downloaded prebuilt binaries do not run. Take everything from nixpkgs.
-- Go, Rust and .NET flakes expose packages.default, so `nix build` produces the program.
+- Go, TinyGo, Rust and .NET flakes expose packages.default, so `nix build` produces the program (TinyGo: the firmware).
   Prototype stacks and Flutter need only the dev shell.
 
 ## Safety
