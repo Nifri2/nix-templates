@@ -1,0 +1,20 @@
+{
+  // gopls and golangci-lint come from the nix dev shell. mkhl.direnv loads it into VS Code.
+  // The Go extension must not download its own tools.
+  "go.toolsManagement.autoUpdate": false,
+  "go.toolsManagement.checkForUpdates": "off",
+  "go.lintTool": "golangci-lint-v2",
+  "go.lintOnSave": "package",
+
+  "gopls": {
+    "ui.diagnostic.staticcheck": false,
+    "ui.inlayhint.hints": {
+      "assignVariableTypes": true,
+      "compositeLiteralFields": true,
+      "constantValues": true,
+      "functionTypeParameters": true,
+      "parameterNames": true,
+      "rangeVariableTypes": true
+    }
+  }
+}
