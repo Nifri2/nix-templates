@@ -1,0 +1,93 @@
+# The only command interface of this repo. List tasks with `task --list`.
+# Tasks print nothing on success and the full output on failure.
+# To see everything: task --output interleaved <name>
+version: '3'
+
+silent: true
+output:
+  group:
+    error_only: true
+
+includes:
+  init:
+    taskfile: Taskfile.init.yml
+    optional: true
+    flatten: true
+
+tasks:
+  setup:
+    desc: Install git hooks and dependencies
+    cmds:
+      - lefthook install
+      - bun install --frozen-lockfile
+
+  dev:
+    desc: Run the server (PORT, default 8080, restarts on change) and the Vite dev server with hot reload
+    interactive: true
+    cmds:
+      - |
+        trap 'kill 0' EXIT
+        export PORT=${PORT:-8080}
+        bun --watch server/main.ts &
+        bun x vite
+
+  fmt:
+    desc: Format the code and apply safe lint fixes
+    cmds:
+      - biome check --write .
+
+  lint:
+    desc: Check formatting, lint and types
+    cmds:
+      - biome check .
+      - bun install --frozen-lockfile
+      - tsc --noEmit
+
+  build:
+    desc: Build the frontend into dist/. The server serves it
+    cmds:
+      - bun x vite build
+
+  test:
+    desc: Unit tests and e2e smoke tests (fast, runs on every commit)
+    cmds:
+      - bun test ./src ./server
+      - task: build
+      - task: playwright
+        vars: { DIR: e2e/smoke }
+
+  e2e:
+    desc: Full e2e suite (e2e/smoke and e2e/full) in a real browser against the real server
+    cmds:
+      - task: build
+      - task: playwright
+        vars: { DIR: e2e }
+
+  playwright:
+    internal: true
+    cmds:
+      - |
+        npm_version=$(jq -r '.devDependencies["@playwright/test"]' package.json)
+        if [ "$npm_version" != "$PLAYWRIGHT_VERSION" ]; then
+          echo "@playwright/test is $npm_version, the browsers in the dev shell are ${PLAYWRIGHT_VERSION:-unset}." >&2
+          echo "Run inside the dev shell and pin: bun add -d --exact @playwright/test@\$PLAYWRIGHT_VERSION" >&2
+          exit 1
+        fi
+      - E2E_PORT=$(bun e2e/free-port.ts) bun x playwright test {{.DIR}}
+
+  check:
+    desc: lint + types + test. Must pass before every commit
+    cmds:
+      - task: lint
+      - task: test
+
+  ci:
+    desc: Everything CI runs (check + e2e + build)
+    cmds:
+      - task: check
+      - task: e2e
+
+  changelog:
+    desc: Regenerate CHANGELOG.md from the commit history
+    cmds:
+      - git-cliff --output CHANGELOG.md

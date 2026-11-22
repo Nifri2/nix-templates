@@ -27,6 +27,7 @@ and make the first commit.
 | `dotnet` | Unity and BepInEx mods, tools that need .NET libraries | C# on .NET 10 LTS, System.CommandLine, dotnet format, analyzers | xUnit v3, CLI as subprocess | yes |
 | `python` | mock, prototype | uv, ruff, pyright, pytest | pytest on the installed CLI | no, dev shell only |
 | `typescript` | mock, prototype | bun, biome, tsc | bun test on the real CLI | no, dev shell only |
+| `typescript-web` | website, web app | bun, React, Vite, Bun.serve, biome, tsc | Playwright in Chromium from nixpkgs, against the real server | no, dev shell only |
 | `flutter` | Android app | Flutter, Android SDK from nixpkgs | integration_test | no, dev shell only |
 | `micropython` | MicroPython boards | older template, not part of the standard | none | no |
 
@@ -199,6 +200,19 @@ The `.vscode/` folder of `go` was not tested in VS Code either. A fresh `go` pro
 without `MODULE`, passes `task check` and `task e2e` at the same nixpkgs commit. Without
 `MODULE` it failed `task check` before: gofumpt took the dotless module for standard library.
 `.golangci.yml` now sets gofumpt's `module-path`.
+
+typescript-web was tested on NixOS with the binary cache reachable, against nixos-unstable at
+commit `2786a2a72088` (2026-11-21), from a fresh `nix flake init`: `task init NAME=demo-web`,
+`task ci` (unit tests, build, five Playwright tests in headless Chromium from nixpkgs against
+the real server on a free port), both hooks (a bad message is rejected, a commit with the right
+format goes through and runs the smoke tests), `task changelog` and `task dev` (Vite proxies
+`/api` to the server). A deliberately wrong version in `/api/version` failed `task test` and
+`task e2e`. A `@playwright/test` version that differs from the browsers in the dev shell stops
+`task e2e` with the command that fixes it. Versions: bun 1.4.4, Node.js 24.22.2 (runs the
+Playwright runner and the Vite CLI), biome 2.6.8, tsc 7.0.2, Playwright 1.64.1, Vite 8.3.8,
+React 19.3.1. Not tested for typescript-web: Firefox and WebKit (left out of the dev shell),
+a container image (the template ships no Dockerfile), aarch64-linux and
+`.github/workflows/ci.yml`.
 
 First real check on NixOS, per template: `nix flake init`, `nix develop -c task init NAME=<name>`,
 then `task ci`.

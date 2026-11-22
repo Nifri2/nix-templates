@@ -49,6 +49,11 @@
           description = "TypeScript prototype on bun: biome, tsc, bun test e2e, dev shell only";
           welcomeText = welcome "";
         };
+        typescript-web = {
+          path = ./templates/typescript-web;
+          description = "Website or web app: React + Vite frontend, Bun.serve server, biome, tsc, Playwright e2e, dev shell only";
+          welcomeText = welcome "";
+        };
         flutter = {
           path = ./templates/flutter;
           description = "Flutter Android app: Android SDK from nixpkgs, integration_test e2e, dev shell only";
