@@ -31,11 +31,11 @@ Source of truth is markdown in the repo. It is versioned and merges with the cod
 | <subdir>/CLAUDE.md | rules valid only in that subtree | optional |
 
 - Doc style: terse key facts, lists, tables. No prose, no filler. Readability for humans is secondary.
-- docs/ is an Obsidian vault (home docs/index.md), markdown links only. A Mermaid flowchart marked with
-  `<!-- canvas: <name> -->` also becomes docs/flows/<name>.canvas via `task docs:canvas` (generated, never edit).
+- docs/ is an Obsidian vault (home docs/index.md), markdown links only. A flowchart marked `<!-- canvas: <name> -->`
+  also becomes docs/flows/<name>.canvas via `task docs:canvas` (generated, never edit). Knowledge not tied to this
+  repo (datasheets, research) goes to the central vault $CLAUDE_OBSIDIAN_VAULT; never copy docs/ there.
 - Code change that affects a doc: update the doc in the same commit.
-- No vector DB by default. If added: MCP server, derived index only, rebuildable with `task index`,
-  each entry stores commit hash + path. Commits never reference index IDs.
+- No vector DB by default. If added: MCP server, derived index (`task index`), entries store commit + path, no IDs in commits.
 
 ## Skills
 - Skills live in .claude/skills/<name>/SKILL.md and are versioned with the repo.
