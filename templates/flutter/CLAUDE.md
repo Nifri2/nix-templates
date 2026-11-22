@@ -66,6 +66,7 @@ Defaults for new projects. Do not choose ad hoc.
 | default: CLI, services, tools | Go | cobra, golangci-lint v2 (lint + fmt) | testscript (txtar scripts) |
 | microcontroller firmware | Go on TinyGo | golangci-lint v2, tinygo | TinyGo tests on QEMU (cortex-m-qemu) |
 | low level or performance critical | Rust | clap, clippy, rustfmt, cargo-nextest | assert_cmd |
+| website, web app | TypeScript + React | bun, Vite, biome + tsc. Server: Bun.serve | Playwright on the real server, browsers from nixpkgs |
 | mock, prototype, throwaway | Python or TypeScript | uv + ruff + pyright, or bun + biome + tsc | pytest or bun test, CLI as subprocess |
 | Android app | Dart + Flutter | flutter analyze, dart format | integration_test, Patrol for native dialogs |
 | Unity or BepInEx mod, tool that needs .NET libraries | C# | System.CommandLine, dotnet format + built-in analyzers | xUnit, CLI as subprocess |
@@ -98,7 +99,7 @@ All development happens on NixOS. Every repo has a flake with a dev shell.
 - NixOS constraints: no FHS paths (/bin/bash, /usr/bin/python, /lib). Only /bin/sh and /usr/bin/env exist.
   Shebang is `#!/usr/bin/env bash`. Downloaded prebuilt binaries do not run. Take everything from nixpkgs.
 - Go, TinyGo, Rust and .NET flakes expose packages.default, so `nix build` produces the program (TinyGo: the firmware).
-  Prototype stacks and Flutter need only the dev shell.
+  Prototype stacks, web apps and Flutter need only the dev shell.
 
 ## Safety
 - Never read, print or commit secrets: .env*, *.key, *.pem, secrets/.
