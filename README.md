@@ -62,6 +62,7 @@ Go extension use the target environment. Run tests with `task test` and `task e2
 | `CLAUDE.md` | The standard. Same file in every project, replaced as a whole on updates |
 | `docs/project.md` | Project facts: name, stack, layout, language rules. Imported by `CLAUDE.md` |
 | `docs/architecture.md`, `docs/decisions/`, `docs/modules/` | Versioned project knowledge |
+| `docs/index.md`, `docs/.obsidian/app.json` | docs/ is an Obsidian vault. Marked Mermaid flowcharts become `docs/flows/*.canvas` through `task docs:canvas` ([mermaid-canvas](https://github.com/Nifri2/mermaid-canvas), flake input), checked in `task ci` |
 | `tasks/`, `handoffs/` | Task and handoff files for multi-agent work |
 | `.claude/agents/` | architect, test-writer, worker, reviewer, scout, each with a fixed model |
 | `.claude/skills/` | new-command, add-dependency, release: procedures Claude follows step by step |

@@ -31,3 +31,7 @@ __pycache__/
 .ruff_cache/
 .dart_tool/
 .flutter-plugins-dependencies
+
+# Obsidian vault (docs/): only the shared settings are versioned
+docs/.obsidian/*
+!docs/.obsidian/app.json

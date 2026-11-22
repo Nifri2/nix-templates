@@ -2,9 +2,18 @@
   description = "projectname";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  # Obsidian canvases from the Mermaid flowcharts in docs/ (task docs:canvas).
+  inputs.mermaid-canvas = {
+    url = "github:Nifri2/mermaid-canvas";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
   outputs =
-    { self, nixpkgs }:
+    {
+      self,
+      nixpkgs,
+      mermaid-canvas,
+    }:
     let
       systems = [
         "x86_64-linux"
@@ -40,6 +49,8 @@
             cargo-nextest
 
             go-task
+
+            mermaid-canvas.packages.${pkgs.stdenv.hostPlatform.system}.default
             git-cliff
             lefthook
 

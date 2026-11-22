@@ -80,7 +80,18 @@ tasks:
     desc: Everything CI runs (check + build). e2e needs an emulator, run `task e2e` before every merge
     cmds:
       - task: check
+      - task: docs:canvas:check
       - task: build
+
+  docs:canvas:
+    desc: Regenerate docs/flows/*.canvas (Obsidian) from the Mermaid flowcharts marked with <!-- canvas -->
+    cmds:
+      - mermaid-canvas sync --dir docs
+
+  docs:canvas:check:
+    desc: Fail if docs/flows/*.canvas is not the build of the marked Mermaid flowcharts (runs in ci)
+    cmds:
+      - mermaid-canvas sync --dir docs --check
 
   changelog:
     desc: Regenerate CHANGELOG.md from the commit history
