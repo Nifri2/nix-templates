@@ -90,8 +90,16 @@ task sync    # copies common/ into every template
 task check   # fails if a template differs from common/
 ```
 
-To update an existing project, copy the new `CLAUDE.md` over the old one. Project specific
-content lives in `docs/project.md` and is not touched.
+To update an existing project, run this in its root:
+
+```sh
+nix run --refresh github:Nifri2/nix-templates#update
+```
+
+It replaces `CLAUDE.md`, `.claude/agents/*.md`, `handoffs/TEMPLATE.md` and `tasks/TEMPLATE.md`
+with the versions from `common/` and prints `git status --short`. Local edits to these files
+are overwritten. Everything else stays as it is: skills, settings, hooks, extra agent files
+and the project specific content in `docs/project.md`. Review the diff, then commit.
 
 Agent models are set in `common/.claude/agents/*.md` (`opus`, `sonnet`, `haiku`). Change the
 `model:` line there if you want a different tier for a role.
@@ -223,6 +231,15 @@ a container image (the template ships no Dockerfile), aarch64-linux and
 
 First real check on NixOS, per template: `nix flake init`, `nix develop -c task init NAME=<name>`,
 then `task ci`.
+
+The update app (`nix run .#update`) was tested from the local checkout on x86_64-linux, in a
+go project made from the previous commit: the seven changed files were replaced and are
+identical to `common/` (mode 644), a second run changes nothing, an extra agent file and
+`docs/project.md` stay untouched, missing `handoffs/` and `tasks/` directories are created
+again, an empty directory is refused with exit 1, and a project without git is updated
+without the status output. `nix flake check` passes and `nix flake init` still works for go,
+rust and typescript-web. Not tested: the `github:` URL (works only after the push to the
+default branch) and aarch64-linux.
 
 ## Notes
 
