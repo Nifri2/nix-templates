@@ -98,8 +98,12 @@ Agent models are set in `common/.claude/agents/*.md` (`opus`, `sonnet`, `haiku`)
 
 ## Agent teams
 
-`CLAUDE.md` describes two multi-agent modes. The default uses subagents, each in its own git
-worktree, and works out of the box. The second mode uses Claude Code agent teams: teammates
+`CLAUDE.md` describes two multi-agent modes. Small work uses neither: one subtask, or about
+3 files or fewer, is done by the main session without agents. The default mode uses
+subagents, each in its own git worktree, and works out of the box. Independent subtasks run
+in waves: all test-writers at once, then all workers at once. The lead merges their branches
+into one integration branch `task/<id>` in its own checkout, runs `task ci` there once and
+has that branch reviewed once. The second mode uses Claude Code agent teams: teammates
 share the lead's checkout, message each other directly and do not commit. Agent teams are
 experimental and enabled per user, not per project, so `common/.claude/settings.json` does
 not set the variable. To enable them, add to `~/.claude/settings.json`:
@@ -119,7 +123,9 @@ named agent call without `isolation` on the call becomes a teammate, so the suba
 affected too; `CLAUDE.md` says how to keep it.
 
 Team mode is untested in this repo. No task was run with a team, and its rules in `CLAUDE.md`
-and in the worker and test-writer definitions come from the Claude Code docs only.
+and in the worker and test-writer definitions come from the Claude Code docs only. The wave
+flow of the subagent mode (integration branch, one `task ci` and one review per task) has
+not been run end to end in this repo either.
 
 ## Test status
 
