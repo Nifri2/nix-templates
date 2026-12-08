@@ -1,9 +1,17 @@
 {
   description = "Project templates for Claude Code on NixOS";
 
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
   outputs =
-    { self }:
+    { self, nixpkgs }:
     let
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+
       # Shown by `nix flake init` after the files are copied.
       welcome = extra: ''
         # Next steps
@@ -16,6 +24,27 @@
       '';
     in
     {
+      # Replaces the files of the standard that are identical in every project.
+      apps = forAllSystems (pkgs: {
+        update = {
+          type = "app";
+          meta.description = "Replace CLAUDE.md, the agent definitions and the task and handoff templates of a project";
+          program = "${pkgs.writeShellScript "update-standard" ''
+            set -euo pipefail
+            [ -f CLAUDE.md ] && [ -d .claude/agents ] || {
+              echo "update: run this in the root of a project made from these templates" >&2
+              exit 1
+            }
+            src=${./common}
+            install -m 644 "$src/CLAUDE.md" CLAUDE.md
+            install -m 644 "$src"/.claude/agents/*.md .claude/agents/
+            install -Dm 644 "$src/handoffs/TEMPLATE.md" handoffs/TEMPLATE.md
+            install -Dm 644 "$src/tasks/TEMPLATE.md" tasks/TEMPLATE.md
+            git status --short 2>/dev/null || true
+          ''}";
+        };
+      });
+
       templates = {
         default = self.templates.go;
 
